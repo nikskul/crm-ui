@@ -12,7 +12,7 @@
 
 <div class="page-wrap">
     <Aside/>
-    <div style="width: 100%; padding: 2em 0">
+    <div style="width: 100%; padding: 2em 2em">
         {@render children()}
     </div>
 </div>

@@ -1,17 +1,25 @@
-export type CustomerSearchParams = {
-    filter: {
-        id: number,
-        name: String,
-        phone: String,
-        spent: number,
-    }
-    key: number,
-    limit: number,
-    sorting: {}
-};
+export class CustomerFilter {
+    name: string | undefined;
+    phone: string | undefined;
+    spent: number | undefined;
+}
 
-export type Customer = {
-    fullName: String,
-    phone: String,
-    spent: number
+export class CustomerSearchParams {
+    filter: CustomerFilter;
+    key: number;
+    limit: number;
+    sorting: {};
+
+    constructor() {
+        this.filter = new CustomerFilter();
+        this.key = 0;
+        this.limit = 10;
+        this.sorting = {}
+    }
+}
+
+export class Customer {
+    fullName!: string;
+    phone!: string;
+    spent!: number;
 }

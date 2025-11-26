@@ -12,7 +12,6 @@
     .aside {
         width: 5em;
         padding-top: 2em;
-        margin-right: 1rem;
         background: rgb(249, 103, 67);
         box-shadow: .5rem 0 1rem rgba(0,0,0,0.1) ;
         border-radius: 0 .2rem .2rem 0;
