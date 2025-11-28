@@ -27,16 +27,19 @@ export async function getCustomers(params: CustomerSearchParams): Promise<Custom
     ).catch(() => {
         return [
             {
+                id: 1,
                 fullName: "Ivanov Ivan Ivanovich",
                 phone: "+79008001020",
                 spent: 15000.00
             },
             {
+                id: 2,
                 fullName: "Tavrov petr",
                 phone: "+79018001020",
                 spent: 15000.00
             },
             {
+                id: 3,
                 fullName: "Natalya",
                 phone: "+79028001020",
                 spent: 99874662.00

@@ -1,21 +1,31 @@
 <script lang="ts">
     import { currencyFormat, phoneFormat } from "$lib/utils/util.js";
     import { getCustomers } from '$lib/customer/CustomerAPI';
-    import { CustomerSearchParams } from '$lib/customer/CustomerType';
+    import { Customer, CustomerSearchParams } from '$lib/customer/CustomerType';
+    import Modal from '$lib/modal/Modal.svelte';
+    import ChangeNameModal from '$lib/modal/customer/ChangeNameModal.svelte';
+    import { onMount } from 'svelte';
 
-    let promise = $state(getCustomers(new CustomerSearchParams()));
+    let promise: Promise<Customer[]> | undefined = $state();
 
-    let defaultForm = {
-        name: '' as any | undefined,
-        phone: '',
-        spent: undefined as number | undefined
-    };
+    onMount(async () => {
+        search()
+    });
+
+    function search() {
+        promise = getCustomers(new CustomerSearchParams())
+    }
+
+    type FormData = {
+        name?: string;
+        phone?: string;
+        spent?: number;
+    }
+    let defaultForm: FormData = {};
     let formData = $state({...defaultForm});
     const handleSubmit = async () => {
-        let name = formData.name.length < 1 ? undefined : formData.name;
-        let phone = formData.phone.length < 1
-            ? undefined
-            : formData.phone.replace(/[()\s-]/g, '');
+        let name = formData.name ? formData.name : undefined;
+        let phone = formData.phone ? formData.phone.replace(/[()\s-]/g, '') : undefined;
         let spent = formData.spent;
         promise = getCustomers({
             filter: {
@@ -25,70 +35,102 @@
             },
             key: 0,
             limit: 10,
-            sorting: {}
+            sorting: {
+                "id": "ACK"
+            }
         })
     }
     const reset = () => {
         formData = {...defaultForm}
     }
+
+    let nameModal: ChangeNameModal;
+    let nameModalProps: { id: Number, oldName: String } = $state({id: 0, oldName: ""})
+
+    let phoneModal: Modal;
+    let phoneModalProps: { oldPhone: String } = $state({oldPhone: ""})
 </script>
 
-<div class="container">
-    <h1>Список клиентов</h1>
-    <div class="flex">
-        <div class="flex-item">
-            <form onsubmit={handleSubmit} class="filter-form">
-                <div class="form-label">Фильтры</div>
-                <div class="input-container input-full-name">
-                    <label for="full-name">Поиск по имени:</label>
-                    <input bind:value={formData.name} id="full-name"
-                           name="full-name"
-                           alt="Строка поиска по имени"/>
-                </div>
-                <div class="input-container input-phone">
-                    <label for="phone">Телефон: </label>
-                    <input bind:value={formData.phone} id="phone" name="phone"
-                           alt="Фильтр по телефону"/>
-                </div>
-                <div class="input-container input-spent">
-                    <label for="spent">Сумма покупок = </label>
-                    <input bind:value={formData.spent} id="spent" name="spent"
-                           alt="Фильтр суммы покупок"/>
-                </div>
-                <div class="form-btn">
-                    <button onclick={reset} type="button">Сбросить</button>
-                    <button type="submit">Поиск</button>
-                </div>
+{#snippet phoneSnippet(props: { oldPhone: String })}
+    <p>Phone {props.oldPhone}</p>
+{/snippet}
 
+<div class="max-w-[960px] w-full m-auto">
+    <h1 class="h1">Список клиентов</h1>
+    <div class="flex flex-col h-full">
+        <div class="mt-8 mb-8">
+            <form onsubmit={handleSubmit}
+                  class="grid p-8 rounded-xl bg-surface-900 border-radius">
+                <div class="h5 text-center mb-4">Фильтры</div>
+                <div class="grid gap-4 grid-cols-2">
+                    <label class="label">
+                        <span class="label-text">Поиск по имени:</span>
+                        <input bind:value={formData.name} class="input"
+                               type="text" name="filterName"
+                               alt="Строка поиска по имени"/>
+                    </label>
+                    <label class="label">
+                        <span class="label-text">Телефон:</span>
+                        <input bind:value={formData.phone} class="input"
+                               type="tel" name="filterPhone"
+                               alt="Фильтр по телефону"/>
+                    </label>
+                    <label class="label">
+                        <span class="label-text">Сумма покупок:</span>
+                        <input bind:value={formData.spent} class="input"
+                               type="number" name="filterSpent"
+                               alt="Фильтр суммы покупок"/>
+                    </label>
+                </div>
+                <div class="justify-self-end">
+                    <button onclick={reset} type="button"
+                            class="btn preset-filled">Сбросить
+                    </button>
+                    <button type="submit" class="btn preset-filled">Поиск
+                    </button>
+                </div>
             </form>
         </div>
-        <div class="flex-item">
-            <table class="table">
+        <div class="table-wrap">
+            <table class="table caption-bottom">
                 <thead>
                 <tr>
                     <th>Клиент</th>
                     <th>Телефон</th>
                     <th>Сумма покупок</th>
-                    <th style="width: 120px">Изменить</th>
+                    <th class="text-center!">Изменить</th>
                 </tr>
                 </thead>
-                <tbody>
+                <tbody class="[&>tr]:hover:preset-tonal-primary">
                 {#await promise }
                     <tr>
-                        <td style="text-align: center" colspan="4">Загрузка...
+                        <td style="text-align: center;" colspan="4">
+                            Загрузка...
                         </td>
                     </tr>
                 {:then data}
-                    {#each data as customer}
+                    {#each data as customer (customer.id)}
                         <tr>
                             <td>{customer.fullName}</td>
                             <td>{phoneFormat(customer.phone)}</td>
                             <td>{currencyFormat.format(customer.spent)} руб.
                             </td>
-                            <td class="flex">
-                                <button class="mb-xs">Имя</button>
-                                <button class="mb-xs">Телефон</button>
-                                <button>+ Покупка</button>
+                            <td class="grid grid-rows-3 gap-2 [&>button]:text-xs">
+                                <button onclick={() => {
+                                    nameModal.open()
+                                    nameModalProps = {
+                                        id: customer.id,
+                                        oldName: customer.fullName
+                                    }
+                                }} class="btn preset-filled">Имя
+                                </button>
+                                <button onclick={() => {
+                                    phoneModal.open()
+                                    phoneModalProps = {oldPhone: customer.phone}
+                                }} class="btn preset-filled">Телефон
+                                </button>
+                                <button class="btn preset-filled">+ Покупка
+                                </button>
                             </td>
                         </tr>
                     {/each}
@@ -99,81 +141,7 @@
     </div>
 </div>
 
-<style>
-
-    .mb-xs {
-        margin-bottom: .2rem;
-    }
-
-    .flex {
-        display: flex;
-        flex-direction: column;
-        flex-wrap: wrap;
-    }
-
-    .flex-item {
-        margin-bottom: 2em;
-    }
-
-    .filter-form {
-        width: fit-content;
-        display: grid;
-        grid-gap: 1rem;
-        grid-template-columns: repeat(2, auto);
-
-        border: 1px dashed;
-        padding: 1em;
-
-        button {
-            font-size: inherit;
-            padding: .2rem .5rem;
-        }
-
-        .form-label {
-            grid-column: span 2;
-            text-align: center;
-            font-size: inherit;
-            font-weight: bold;
-        }
-
-        .form-btn {
-            width: fit-content;
-            grid-column: span 2;
-            justify-self: end;
-        }
-
-    }
-
-    .table {
-        min-width: 1080px;
-        width: fit-content;
-        border-spacing: 0;
-        overflow: scroll;
-    }
-
-    th {
-        text-align: left;
-        padding: 1rem;
-        background-color: rgba(100, 100, 250);
-        color: #fff;
-    }
-
-    th:nth-child(2n) {
-        background-color: rgba(0, 0, 128);
-    }
-
-    tr {
-        background-color: white;
-    }
-
-    tr:hover {
-        background-color: rgba(0, 0, 0, .25);
-    }
-
-    td {
-        padding: 1rem;
-        border-bottom: 1px solid;
-        border-color: rgba(25, 25, 25, .25);
-    }
-
-</style>
+<ChangeNameModal bind:this={nameModal} update={search} {...nameModalProps}/>
+<Modal bind:this={phoneModal} title="Сменить телефон">
+    {@render phoneSnippet({...phoneModalProps })}
+</Modal>

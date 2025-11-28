@@ -1,0 +1,21 @@
+@import 'tailwindcss';
+
+@import '@skeletonlabs/skeleton';
+@import '@skeletonlabs/skeleton-svelte';
+@import '@skeletonlabs/skeleton/themes/cerberus';
+@plugin '@tailwindcss/forms';
+@plugin '@tailwindcss/typography';
+
+a:hover {
+    color: lightgrey;
+}
+
+html, body {
+    font-size: 18px;
+    height: 100vh;
+}
+
+[data-theme='cerberus'] {
+    --base-font-size: 18px;
+    --base-line-height: calc(1.75 / 1.125);
+}

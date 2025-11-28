@@ -1,28 +1,33 @@
-<script>
-    import customerList from '$lib/assets/aside/customer-list.svg';
+<script lang="ts">
+    import { page } from '$app/state';
+    import { BookUser, HouseIcon } from '@lucide/svelte';
+    import { Navigation } from '@skeletonlabs/skeleton-svelte';
+
+    const links = [
+        { label: 'Главная', href: '/', icon: HouseIcon },
+        { label: 'Клиенты', href: '/customer', icon: BookUser },
+    ];
+    let active = "text-primary-500"
+    let anchorRail = 'btn hover:preset-tonal aspect-square w-full max-w-[84px] flex flex-col items-center gap-0.5';
 </script>
 
-<div class="aside" style="display: flex; flex-direction: column">
-    <a class="aside-item" href="/customer">
-        <img alt="Список клиентов" src="{customerList}"/>
-    </a>
-</div>
-
-<style>
-    .aside {
-        width: 5em;
-        padding-top: 2em;
-        background: rgb(249, 103, 67);
-        box-shadow: .5rem 0 1rem rgba(0,0,0,0.1) ;
-        border-radius: 0 .2rem .2rem 0;
-    }
-
-    .aside-item {
-        padding: 1em 1rem 1em 1rem;
-        background: rgb(249, 103, 67);
-    }
-
-    .aside-item:hover {
-        background: rgba(0, 0, 0, 0.25);
-    }
-</style>
+<aside class="grid grid-cols-[auto_1fr] h-full">
+    <Navigation layout="rail" class="h-full">
+        <Navigation.Header>
+            <a href="/" class="font-bold text-center text-2xl w-full flex flex-col items-center" title="View Homepage" aria-label="View Homepage">
+                CRM
+            </a>
+        </Navigation.Header>
+        <Navigation.Content>
+            <Navigation.Menu class="justify-start ">
+                {#each links as link (link)}
+                    {@const Icon = link.icon}
+                    <a href={link.href} class={anchorRail + " " + (link.href === page.url.pathname ? active : "")}>
+                        <Icon class="size-7" />
+                        <span class="text-sm">{link.label}</span>
+                    </a>
+                {/each}
+            </Navigation.Menu>
+        </Navigation.Content>
+    </Navigation>
+</aside>

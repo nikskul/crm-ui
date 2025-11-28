@@ -1,37 +1,21 @@
 <script lang="ts">
+    import './layout.css';
     import favicon from '$lib/assets/favicon.svg';
     import Footer from '../components/footer/Footer.svelte';
     import Aside from '../components/aside/Aside.svelte';
 
-    let {children} = $props();
+    let { children } = $props();
 </script>
 
 <svelte:head>
     <link rel="icon" href={favicon}/>
 </svelte:head>
 
-<div class="page-wrap">
+<div class="grid grid-cols-1 md:grid-cols-[auto_1fr] min-h-full">
     <Aside/>
-    <div style="width: 100%; padding: 2em 2em">
+    <div class="p-8 h-full w-full [&>label]:text-lg">
         {@render children()}
     </div>
 </div>
 <Footer/>
-
-
-<style>
-    :global(html, body) {
-        height: 100%;
-        padding: 0;
-        margin: 0;
-        font-family: Arial, serif;
-        font-size: 18px;
-    }
-
-    .page-wrap {
-        display: flex;
-        flex-direction: row;
-        min-height: 100%;
-    }
-</style>
 
