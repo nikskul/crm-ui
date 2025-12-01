@@ -24,5 +24,5 @@ export class CustomerRequest {
 
 export class SpendRequest {
     customerId!: number;
-    spend!: number;
+    value!: number;
 }
