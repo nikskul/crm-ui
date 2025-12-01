@@ -1,23 +1,12 @@
-export class CustomerFilter {
-    name: string | undefined;
-    phone: string | undefined;
-    spent: number | undefined;
-}
-
 export class CustomerSearchParams {
-    filter: CustomerFilter;
-    key: number;
-    limit: number;
-    sorting: {};
-
-    constructor() {
-        this.filter = new CustomerFilter();
-        this.key = 0;
-        this.limit = 10;
-        this.sorting = {
-            "id": "ACK"
-        }
-    }
+    filter: {
+        name?: string;
+        phone?: string;
+        spent?: number;
+    } = {};
+    key: number = 0;
+    limit: number = 10;
+    sorting: Record<string, "ASC" | "DESC"> = {"id": "ASC"};
 }
 
 export class Customer {
@@ -25,6 +14,12 @@ export class Customer {
     fullName!: string;
     phone!: string;
     spent!: number;
+}
+
+export class CustomerRequest {
+    id!: number;
+    fullName?: string;
+    phone?: string;
 }
 
 export class SpendRequest {

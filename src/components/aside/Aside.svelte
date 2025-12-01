@@ -2,6 +2,7 @@
     import { page } from '$app/state';
     import { BookUser, HouseIcon } from '@lucide/svelte';
     import { Navigation } from '@skeletonlabs/skeleton-svelte';
+    import LightSwitch from './LightSwitch.svelte';
 
     const links = [
         { label: 'Главная', href: '/', icon: HouseIcon },
@@ -23,11 +24,14 @@
                 {#each links as link (link)}
                     {@const Icon = link.icon}
                     <a href={link.href} class={anchorRail + " " + (link.href === page.url.pathname ? active : "")}>
-                        <Icon class="size-7" />
+                        <Icon class="size-7"/>
                         <span class="text-sm">{link.label}</span>
                     </a>
                 {/each}
             </Navigation.Menu>
         </Navigation.Content>
+        <Navigation.Footer class="mb-4">
+            <LightSwitch />
+        </Navigation.Footer>
     </Navigation>
 </aside>
