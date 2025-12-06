@@ -20,10 +20,10 @@
             </a>
         </Navigation.Header>
         <Navigation.Content>
-            <Navigation.Menu class="justify-start ">
+            <Navigation.Menu class="justify-start">
                 {#each links as link (link)}
                     {@const Icon = link.icon}
-                    <a href={link.href} class={anchorRail + " " + (link.href === page.url.pathname ? active : "")}>
+                    <a href={link.href} class={anchorRail + " " + (page.url.pathname === link.href ? active : "")}>
                         <Icon class="size-7"/>
                         <span class="text-sm">{link.label}</span>
                     </a>

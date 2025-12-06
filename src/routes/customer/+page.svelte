@@ -5,11 +5,12 @@
 <script lang="ts">
     import { currencyFormat, phoneFormat } from "$lib/utils/util.js"
     import { Customer, CustomerSearchParams } from '$lib/customer/CustomerType'
-    import ChangeNameModal from '$lib/modal/customer/ChangeNameModal.svelte'
+    import ChangeModal from '$lib/modal/customer/ChangeModal.svelte'
     import { customerApi } from '$lib/customer/NewCustomerAPI';
     import AddSpendModal from '$lib/modal/customer/AddSpendModal.svelte';
     import { Progress } from '@skeletonlabs/skeleton-svelte';
     import type { PageProps } from './$types'
+    import {ShoppingBag, SquarePen} from "@lucide/svelte";
 
     type FormData = {
         name?: string
@@ -28,8 +29,7 @@
     let searchParams: CustomerSearchParams = $derived({
         filter: {
             name: formData.name ? formData.name : undefined,
-            phone: formData.phone ? formData.phone.replace(/[()\s-]/g, '') : undefined,
-            spent: formData.spent
+            phone: formData.phone ? formData.phone.replace(/[()\s-]/g, '') : undefined
         },
         key: currentKey,
         limit: PAGE_SIZE,
@@ -72,7 +72,7 @@
         formData = {...defaultForm}
     }
 
-    let nameModal: ChangeNameModal;
+    let nameModal: ChangeModal;
     const openNameModal = (customer: Customer) => {
         nameModal.open(customer)
     }
@@ -84,15 +84,17 @@
 </script>
 
 <div class="max-w-[960px] w-full m-auto">
-    <h1 class="h1">Список клиентов</h1>
-    <div class="flex flex-col h-full items-center gap-2">
-        <div class="w-full mt-8 mb-8">
+    <div class="w-full border-b-4">
+        <h1 class="h1 py-4">Список клиентов</h1>
+    </div>
+    <div class="flex flex-col h-full items-center gap-6 py-8">
+        <div class="w-full">
             <form onsubmit={handleSubmit}
-                  class="grid p-8 rounded-xl bg-surface-100-900 border-radius">
-                <div class="h5 text-center mb-4">Фильтры</div>
+                  class="grid gap-4 py-4 px-8 rounded-xl bg-surface-100-900 border-radius">
+                <div class="h6 text-center">Фильтры</div>
                 <div class="grid gap-4 grid-cols-2">
                     <label class="label">
-                        <span class="label-text">Поиск по имени:</span>
+                        <span class="label-text">Имя:</span>
                         <input bind:value={formData.name} class="input border-2"
                                type="text" name="filterName"
                                alt="Строка поиска по имени"/>
@@ -104,13 +106,6 @@
                                type="tel" name="filterPhone"
                                alt="Фильтр по телефону"/>
                     </label>
-                    <label class="label">
-                        <span class="label-text">Сумма покупок:</span>
-                        <input bind:value={formData.spent}
-                               class="input border-2" step="0.01"
-                               type="number" name="filterSpent"
-                               alt="Фильтр суммы покупок"/>
-                    </label>
                 </div>
                 <div class="justify-self-end">
                     <button onclick={reset} type="button"
@@ -121,12 +116,19 @@
                 </div>
             </form>
         </div>
+        <div class="flex justify-end w-full">
+            <a class="btn preset-outlined px-4 py-2 [:hover]:preset-filled"
+               href="/customer/create"
+            >
+                + Добавить клиента
+            </a>
+        </div>
         <div class="table-wrap">
             <table class="table caption-bottom">
                 <thead>
                 <tr>
                     <th class="text-center!">№</th>
-                    <th class="text-center!">Изменить</th>
+                    <th class="text-center! w-[135px]">Изменить</th>
                     <th>Клиент</th>
                     <th>Телефон</th>
                     <th>Сумма покупок</th>
@@ -138,10 +140,10 @@
                         <td colspan="5">
                             <Progress class="items-center" value={null}>
                                 <Progress.Circle>
-                                    <Progress.CircleTrack />
-                                    <Progress.CircleRange />
+                                    <Progress.CircleTrack/>
+                                    <Progress.CircleRange/>
                                 </Progress.Circle>
-                                <Progress.ValueText />
+                                <Progress.ValueText/>
                             </Progress>
                         </td>
                     </tr>
@@ -155,17 +157,14 @@
                     {#each customerList as customer, i (customer.id)}
                         <tr>
                             <td class="text-center!">{(i + 1) + (PAGE_SIZE * (prevKeys.length - 1))}</td>
-                            <td class="grid grid-rows-3 gap-0.5 [&>button]:text-xs">
-                                <button onclick={() => { openNameModal(customer) }}
-                                        class="btn preset-filled">
-                                    Имя
-                                </button>
-                                <button onclick={() => {
-                                }} class="btn preset-filled">Телефон
+                            <td class="grid grid-cols-2 justify-items-center">
+                                <button aria-label="Добавить покупку" onclick={() => { openNameModal(customer) }}
+                                        class="btn preset-outlined w-fit py-1.5 px-2.5 [:hover]:preset-tonal-primary">
+                                    <SquarePen />
                                 </button>
                                 <button onclick={() => { openSpendModal(customer) }}
-                                        class="btn preset-filled">
-                                    + Покупка
+                                        class="btn preset-outlined w-fit py-1.5 px-2.5 [:hover]:preset-tonal-primary">
+                                    <ShoppingBag />
                                 </button>
                             </td>
                             <td>{customer.fullName}</td>
@@ -185,7 +184,8 @@
                 }
                 currentKey = prevKeys[prevKeys.length-1]
                 updateCustomerList()
-            }} disabled={loading || prevKeys.length === 1} class="btn preset-filled"
+            }} disabled={loading || prevKeys.length === 1}
+                    class="btn preset-filled"
             >
                 Назад
             </button>
@@ -196,7 +196,8 @@
                 prevKeys = [...prevKeys, lastCustomerId]
                 currentKey = lastCustomerId
                 updateCustomerList()
-            }} disabled={loading || !nextPageHasElements} class="btn preset-filled"
+            }} disabled={loading || !nextPageHasElements}
+                    class="btn preset-filled"
             >
                 Дальше
             </button>
@@ -205,5 +206,5 @@
 </div>
 
 <!-- Modals — unmounted by default -->
-<ChangeNameModal bind:this={nameModal} update={updateCustomerList}/>
+<ChangeModal bind:this={nameModal} update={updateCustomerList}/>
 <AddSpendModal bind:this={spendModal} update={updateCustomerList}/>

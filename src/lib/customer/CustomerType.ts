@@ -2,7 +2,6 @@ export class CustomerSearchParams {
     filter: {
         name?: string;
         phone?: string;
-        spent?: number;
     } = {};
     key: number = 0;
     limit: number = 10;
@@ -16,10 +15,16 @@ export class Customer {
     spent!: number;
 }
 
-export class CustomerRequest {
+export class CustomerUpdateRequest {
     id!: number;
     fullName?: string;
     phone?: string;
+}
+
+export class CustomerCreateRequest {
+    fullName?: string;
+    phone?: string;
+    spent?: number;
 }
 
 export class SpendRequest {
