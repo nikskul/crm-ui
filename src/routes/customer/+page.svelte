@@ -41,7 +41,9 @@
     const updateCustomerList = async () => {
         loading = true
         customerList = await customerApi.findAll(searchParams)
-        await checkNextPage()
+        if (customerList.length == PAGE_SIZE) {
+            await checkNextPage()
+        }
         loading = false
     }
 
@@ -158,11 +160,11 @@
                         <tr>
                             <td class="text-center!">{(i + 1) + (PAGE_SIZE * (prevKeys.length - 1))}</td>
                             <td class="grid grid-cols-2 justify-items-center">
-                                <button aria-label="Добавить покупку" onclick={() => { openNameModal(customer) }}
+                                <button title="Изменить данные о клиенте" onclick={() => { openNameModal(customer) }}
                                         class="btn preset-outlined w-fit py-1.5 px-2.5 [:hover]:preset-tonal-primary">
                                     <SquarePen />
                                 </button>
-                                <button onclick={() => { openSpendModal(customer) }}
+                                <button title="Добавить покупку" onclick={() => { openSpendModal(customer) }}
                                         class="btn preset-outlined w-fit py-1.5 px-2.5 [:hover]:preset-tonal-primary">
                                     <ShoppingBag />
                                 </button>

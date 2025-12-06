@@ -2,6 +2,11 @@
     import Modal from '$lib/modal/Modal.svelte'
     import type { Customer } from '$lib/customer/CustomerType'
     import { customerApi } from '$lib/customer/NewCustomerAPI';
+    import { Toast, createToaster} from "@skeletonlabs/skeleton-svelte";
+
+    const toaster = createToaster({
+        placement: 'bottom-end',
+    });
 
     let {update}: { update: Function } = $props()
 
@@ -27,12 +32,17 @@
             value: inputValue!
         });
 
-        if (response.status != "OK") {
-            alert("Не удалось изменить!"
-                + "\nСтатус: " + response.status
-                + "\nДетали: " + response.message
-            )
+        if (response.status !== "OK") {
+            toaster.error({
+                title: "Не удалось сохранить клиента",
+                description: response.message
+            })
+        } else {
+            toaster.success({
+                title: "Клиент сохранен"
+            })
         }
+
         close()
         await update()
     }
@@ -101,3 +111,14 @@
         </div>
     </div>
 </Modal>
+<Toast.Group {toaster}>
+    {#snippet children(toast)}
+        <Toast {toast}>
+            <Toast.Message>
+                <Toast.Title>{toast.title}</Toast.Title>
+                <Toast.Description>{toast.description}</Toast.Description>
+            </Toast.Message>
+            <Toast.CloseTrigger />
+        </Toast>
+    {/snippet}
+</Toast.Group>
